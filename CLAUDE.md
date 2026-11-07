@@ -32,3 +32,7 @@ The full spec is in BUILD_PLAN.md. Work phase by phase and STOP where the plan s
   refuses to write into a directory containing real or unlabelled artifacts. `scripts/register_artifacts.py` prints/updates the ledger.
 - **Served fusion checkpoints** (`fusion_gnn.pt`, `fusion_mlp.pt`) come from the primary `dm_conditioned` pairing, best seed by
   VALIDATION mean AUROC. Image benefit for DM under that pairing is a simulation artifact.
+- **Simulation note (decided):** the served model uses `dm_conditioned` pairing, so retinal influence on DM risk is a
+  simulation artifact. `core/notes.py` holds `SIMULATION_NOTE`/`BANNER`; `fusion_config.json` carries both. The backend must
+  return the note in `/predict` and `/health`; the UI must show it beside the DM risk card and next to the retina panel when an
+  image is used; README and LIMITATIONS must state it; REPORT.md states it with numbers.

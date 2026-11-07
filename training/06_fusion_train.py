@@ -26,6 +26,7 @@ from core import fusion as FU  # noqa: E402
 from core.artifacts import register_real  # noqa: E402
 from core.graph import NODES, PATHWAY_EDGES, edge_name  # noqa: E402
 from core.metrics import fit_temperature_bias  # noqa: E402
+from core.notes import BANNER, SIMULATION_NOTE  # noqa: E402
 
 cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
 PROC, RESULTS = ROOT / cfg["paths"]["data_processed"], ROOT / cfg["paths"]["results"]
@@ -84,7 +85,7 @@ def main():
         (out_models / "fusion_config.json").write_text(json.dumps({
             "nodes": NODES, "edges": [edge_name(*e) for e in PATHWAY_EDGES], "d": fcfg["d"],
             "temperatures": T, "biases": B, "calibration": "p = sigmoid(logit / T + b), fit on labelled validation",
-            "served_pairing": "dm_conditioned", "served_seeds": {"V5_gnn_pathway": s5, "V1_mlp": s1},
+            "served_pairing": "dm_conditioned", "simulation_note": SIMULATION_NOTE, "banner": BANNER, "served_seeds": {"V5_gnn_pathway": s5, "V1_mlp": s1},
             "risk_levels": {"low_max": lv["low_max"], "medium_max": lv["medium_max"],
                             "note": "UI display bands only; arbitrary"}}, indent=2))
         if out_models.resolve() == (ROOT / cfg["paths"]["models"]).resolve():
