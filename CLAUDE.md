@@ -27,3 +27,8 @@ The full spec is in BUILD_PLAN.md. Work phase by phase and STOP where the plan s
   (they shift probabilities upward; temperature alone cannot undo that). Results report three rows per disease:
   `uncalibrated`, `temperature`, `temperature_bias`. `fusion_config.json` holds `temperatures` and `biases`
   (the backend uses the temperature+bias variant). Code: `core/metrics.py` (`evaluate_variants`).
+- **Artifact ledger:** `models/versions.json` has `artifact_status` (real|dummy per contract file); `dummy` is false only
+  when every file is real. Dummy artifacts live in `models_dummy/` (`make dummy`, `make backend-dummy`); the generator
+  refuses to write into a directory containing real or unlabelled artifacts. `scripts/register_artifacts.py` prints/updates the ledger.
+- **Served fusion checkpoints** (`fusion_gnn.pt`, `fusion_mlp.pt`) come from the primary `dm_conditioned` pairing, best seed by
+  VALIDATION mean AUROC. Image benefit for DM under that pairing is a simulation artifact.

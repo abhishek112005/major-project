@@ -5,6 +5,7 @@ setup:
 	python -m venv .venv
 	$(PY) -m pip install -r requirements.txt
 
+# Dummy models go to models_dummy/ (never into models/, which holds real artifacts)
 dummy:
 	$(PY) scripts/make_dummy_artifacts.py
 
@@ -16,6 +17,9 @@ train-tabular:
 
 backend:
 	$(PY) -m uvicorn backend.app.main:app --reload --port 8000
+
+backend-dummy:
+	CHRONIC_RISK_MODE=dummy $(PY) -m uvicorn backend.app.main:app --reload --port 8000
 
 frontend:
 	cd frontend && npm install && npm run dev

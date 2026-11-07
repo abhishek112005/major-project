@@ -1,10 +1,12 @@
 """Write DUMMY artifacts (correct shapes, meaningless weights) matching the contract in BUILD_PLAN section 4.
 
-Lets the backend and frontend be built before real training. versions.json gets "dummy": true.
-Never report metrics from these models.
+Lets the backend and frontend be built before real training. Writes to models_dummy/ by default and
+REFUSES to write into any directory that holds real artifacts (so it can never clobber models/).
+versions.json gets "dummy": true and every file marked "dummy". Never report metrics from these models.
+Usage: python scripts/make_dummy_artifacts.py [--out DIR]
 """
+import argparse
 import json
-import platform
 import sys
 from pathlib import Path
 
@@ -19,13 +21,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from core import features as F  # noqa: E402
+from core.artifacts import has_real_artifacts, write_status  # noqa: E402
 from core.graph import NODES, PATHWAY_EDGES, edge_name, pathway_adjacency  # noqa: E402
 from core.models import FusionGNN, FusionMLP, ImageEncoder, masked_weighted_bce  # noqa: E402
 from core.preprocess import IMAGENET_MEAN, IMAGENET_STD, INPUT_SIZE, TabularPreprocessor  # noqa: E402
 
 cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
-OUT = ROOT / cfg["paths"]["models"]
-OUT.mkdir(exist_ok=True)
+OUT = ROOT / "models_dummy"  # replaced by --out in main()
 rng = np.random.default_rng(cfg["seed"])
 torch.manual_seed(cfg["seed"])
 
@@ -46,6 +48,13 @@ def synthetic_people(n=3000):
 
 
 def main():
+    global OUT
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ROOT / "models_dummy"))
+    OUT = Path(ap.parse_args().out).resolve()
+    if has_real_artifacts(OUT):
+        sys.exit(f"REFUSING to write dummy artifacts into {OUT}: it contains real (or unlabelled) artifacts.")
+    OUT.mkdir(parents=True, exist_ok=True)
     df, y = synthetic_people()
     pre = TabularPreprocessor().fit(df)
     Xraw, Xstd = pre.impute_raw(df), pre.transform(df)
@@ -98,17 +107,7 @@ def main():
         "biases": {"b_cvd": 0.0, "b_dm": 0.0, "b_ckd": 0.0},  # p = sigmoid(z / T + b)
         "risk_levels": {"low_max": lv["low_max"], "medium_max": lv["medium_max"],
                         "note": "UI display bands only; arbitrary"}}, indent=2))
-    import timm
-    import sklearn
-    try:
-        import shap
-        shap_v = shap.__version__
-    except ImportError:
-        shap_v = "not installed"
-    (OUT / "versions.json").write_text(json.dumps({
-        "dummy": True, "python": platform.python_version(), "torch": torch.__version__,
-        "timm": timm.__version__, "xgboost": xgb.__version__, "scikit-learn": sklearn.__version__,
-        "shap": shap_v}, indent=2))
+    write_status(OUT, {})  # every file "dummy"; dummy flag = true
     print("Dummy artifacts written to", OUT)
 
 

@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from core import features as F  # noqa: E402
+from core.artifacts import register_real  # noqa: E402
 from core.clinical import fit_with_early_stopping, oof_for_all  # noqa: E402
 from core.metrics import evaluate_variants  # noqa: E402
 from core.nhanes import build_table, missing_report  # noqa: E402
@@ -96,7 +97,8 @@ def main():
     # --- artifacts ---
     joblib.dump(pre.to_dict(), MODELS / "nhanes_preprocessor.joblib")
     (MODELS / "features.json").write_text(F.schema_json())
-    _mark_tabular_real()
+    register_real(MODELS, ["nhanes_cvd.json", "nhanes_dm.json", "nhanes_ckd.json",
+                           "nhanes_preprocessor.joblib", "features.json"])
 
     # --- SHAP summaries (clinical sub-model only) on a test sample ---
     te = (table["split"] == "test").to_numpy()
@@ -110,15 +112,6 @@ def main():
         plt.savefig(RESULTS / f"shap_nhanes_{d}.png", dpi=120)
         plt.close()
     print("Done. Metrics ->", RESULTS / "nhanes_metrics.csv")
-
-
-def _mark_tabular_real():
-    """Real tabular artifacts now sit in models/. Keep dummy=True until fusion/image are real too."""
-    vp = MODELS / "versions.json"
-    v = json.loads(vp.read_text()) if vp.exists() else {"dummy": True}
-    import shap as _s, xgboost as _x, sklearn as _k
-    v.update({"tabular_real": True, "xgboost": _x.__version__, "scikit-learn": _k.__version__, "shap": _s.__version__})
-    vp.write_text(json.dumps(v, indent=2))
 
 
 if __name__ == "__main__":
