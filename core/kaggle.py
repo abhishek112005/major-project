@@ -33,7 +33,7 @@ def run_benchmark(df, target, increasing, name, results_dir, seed=42):
     import matplotlib.pyplot as plt
     import shap
     from core.clinical import fit_with_early_stopping
-    from core.metrics import all_metrics, apply_temperature, fit_temperature, youden_threshold
+    from core.metrics import evaluate_variants
     from core.splits import stratified_split
 
     split = stratified_split(df[target].astype(int).astype(str).to_numpy(), seed)
@@ -43,12 +43,7 @@ def run_benchmark(df, target, increasing, name, results_dir, seed=42):
     tr, va, te = (split == s for s in ("train", "val", "test"))
     model = fit_with_early_stopping(X[tr], y[tr], X[va], y[va], mono, seed)
     zv, zt = model.predict(X[va], output_margin=True), model.predict(X[te], output_margin=True)
-    T = fit_temperature(y[va], zv)
-    rows = []
-    for tag, pv, pt in (("raw", 1 / (1 + np.exp(-zv)), 1 / (1 + np.exp(-zt))),
-                        ("temp_scaled", apply_temperature(zv, T), apply_temperature(zt, T))):
-        rows.append({"dataset": name, "calibration": tag, "n_test": int(te.sum()), "T": T,
-                     **all_metrics(y[te], pt, youden_threshold(y[va], pv))})
+    rows = [{"dataset": name, "n_test": int(te.sum()), **r} for r in evaluate_variants(y[va], zv, y[te], zt)]
     out = pd.DataFrame(rows)
     out.to_csv(f"{results_dir}/{name}_metrics.csv", index=False)
 

@@ -95,6 +95,7 @@ def main():
     (OUT / "fusion_config.json").write_text(json.dumps({
         "nodes": NODES, "edges": [edge_name(*e) for e in PATHWAY_EDGES], "d": d,
         "temperatures": {"T_cvd": 1.0, "T_dm": 1.0, "T_ckd": 1.0},
+        "biases": {"b_cvd": 0.0, "b_dm": 0.0, "b_ckd": 0.0},  # p = sigmoid(z / T + b)
         "risk_levels": {"low_max": lv["low_max"], "medium_max": lv["medium_max"],
                         "note": "UI display bands only; arbitrary"}}, indent=2))
     import timm

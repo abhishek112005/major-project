@@ -20,3 +20,10 @@ The full spec is in BUILD_PLAN.md. Work phase by phase and STOP where the plan s
 - Backend: `make backend` (uvicorn, port 8000)
 - Frontend: `make frontend` (Vite, port 5173)
 - Image model training runs in Colab only (see COLAB_STEPS.md).
+
+## Design amendments (decided with the owner; override BUILD_PLAN.md where they differ)
+- **Calibration (was 3.9, one scalar T per disease):** now temperature + bias (Platt-style),
+  `p = sigmoid(z / T_k + b_k)`, fit by L-BFGS on **labelled validation samples only**. Class weights are kept
+  (they shift probabilities upward; temperature alone cannot undo that). Results report three rows per disease:
+  `uncalibrated`, `temperature`, `temperature_bias`. `fusion_config.json` holds `temperatures` and `biases`
+  (the backend uses the temperature+bias variant). Code: `core/metrics.py` (`evaluate_variants`).

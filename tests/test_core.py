@@ -108,3 +108,16 @@ def test_composite_dm_drops_glycaemic():
     assert "hba1c" not in names and "glucose" not in names
     assert "hba1c" in features.features_for("dm", "diagnosed_only")
     assert "hba1c" in features.features_for("cvd", "composite")
+
+
+def test_temperature_bias_fixes_prior_shift():
+    # Logits shifted upward by +2 (like class-weighted training): bias must come out near -2, T near 1
+    rng = np.random.default_rng(3)
+    z = rng.normal(0, 1, 60000)
+    y = (rng.uniform(size=z.size) < metrics.sigmoid(z)).astype(int)
+    T, b = metrics.fit_temperature_bias(y, z + 2)
+    assert 0.85 < T < 1.15 and -2.2 < b < -1.8
+    fns, _ = metrics.calibration_variants(y, z + 2)
+    ece = {k: metrics.ece(y, f(z + 2)) for k, f in fns.items()}
+    assert ece["temperature_bias"] < 0.02 < ece["temperature"]
+    assert set(fns) == {"uncalibrated", "temperature", "temperature_bias"}

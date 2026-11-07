@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 
 from core import features as F  # noqa: E402
 from core.clinical import fit_with_early_stopping, oof_for_all  # noqa: E402
-from core.metrics import all_metrics, apply_temperature, fit_temperature, youden_threshold  # noqa: E402
+from core.metrics import evaluate_variants  # noqa: E402
 from core.nhanes import build_table, missing_report  # noqa: E402
 from core.preprocess import TabularPreprocessor  # noqa: E402
 from core.splits import combined_label_strata, stratified_split  # noqa: E402
@@ -79,17 +79,12 @@ def main():
         logit[idx["train"]] = oof_for_all(Xd[idx["train"]], y[idx["train"]], mono, n_rounds, SEED)
         out[f"logit_{d}"] = logit
 
-        # --- test metrics before/after temperature scaling ---
-        yv, zv, yt, zt = y[va_l].astype(int), logit[va_l], y[te_l].astype(int), logit[te_l]
-        # XGBoost margins from a scale_pos_weight model are not calibrated probabilities; T is fit on val
-        thr = youden_threshold(yv, 1 / (1 + np.exp(-zv)))
-        T = fit_temperature(yv, zv)
-        for tag, p, t in (("raw", 1 / (1 + np.exp(-zt)), thr), ("temp_scaled", apply_temperature(zt, T), None)):
-            # Youden threshold was chosen on raw val probs; for scaled probs recompute on scaled val probs
-            t = youden_threshold(yv, apply_temperature(zv, T)) if tag == "temp_scaled" else thr
-            metric_rows.append({"disease": d, "calibration": tag, "n_test": len(yt), "n_test_pos": int(yt.sum()),
-                                "T": T, **all_metrics(yt, p, t)})
-        print(f"{d}: test AUROC={metric_rows[-2]['auroc']:.3f}  T={T:.2f}  rounds={n_rounds}")
+        # --- test metrics for 3 calibration variants (fit on labelled validation rows only) ---
+        rows = evaluate_variants(y[va_l], logit[va_l], y[te_l], logit[te_l])
+        for r in rows:
+            metric_rows.append({"disease": d, "n_test": len(te_l), "n_test_pos": int(y[te_l].sum()), **r})
+        print(f"{d}: test AUROC={rows[0]['auroc']:.3f}  ECE raw/T/T+b = "
+              + " / ".join(f"{r['ece']:.3f}" for r in rows) + f"  rounds={n_rounds}")
 
     pd.DataFrame(metric_rows).to_csv(RESULTS / "nhanes_metrics.csv", index=False)
 
