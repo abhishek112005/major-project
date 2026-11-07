@@ -1,0 +1,9 @@
+# Colab already ships torch/torchvision (GPU build). Do NOT install the pinned CPU torch from requirements.txt there.
+timm==1.0.31
+grad-cam==1.5.7
+opencv-python-headless
+scikit-learn
+pandas
+pyyaml
+pillow
+kaggle
