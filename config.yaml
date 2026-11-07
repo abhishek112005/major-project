@@ -1,0 +1,49 @@
+# Central config: no hard-coded paths in code. Override the root with env var CHRONIC_RISK_ROOT.
+seed: 42
+seeds_ablation: [42, 43, 44, 45, 46]
+
+paths:
+  data_raw: data/raw
+  data_processed: data/processed
+  models: models
+  results: results
+
+labels:
+  dm_label_mode: diagnosed_only   # or "composite" (then HbA1c/glucose are dropped from DM features)
+  adult_min_age: 18
+  ckd_egfr_cutoff: 60
+  ckd_uacr_cutoff: 30
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+pairing:
+  modes: [dm_conditioned, random]
+  dm_pos_abnormal_prob: 0.7    # DM=1 -> grade>=1 image with this prob
+  dm_neg_normal_prob: 0.9      # DM=0 -> grade 0 image with this prob
+
+fusion:
+  d: 64
+  gnn_layers: 2
+  lr: 0.001
+  weight_decay: 0.0001
+  dropout: 0.2
+  batch_size: 256
+  max_epochs: 150
+  patience: 15
+  p_drop_image: 0.2
+  p_drop_clinical: 0.1
+
+image:
+  arch: efficientnet_b0
+  input_size: 224
+  stage_a_epochs: 5
+  stage_a_lr: 0.001
+  stage_b_epochs: 15
+  stage_b_lr: 0.0001
+
+risk_levels:       # UI display bands only (arbitrary)
+  low_max: 0.10
+  medium_max: 0.30

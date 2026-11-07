@@ -1,0 +1,22 @@
+# CLAUDE.md: Chronic-risk prototype (CVD / DM / CKD)
+
+The full spec is in BUILD_PLAN.md. Work phase by phase and STOP where the plan says STOP.
+
+## Ground rules
+1. **Never fabricate results.** Every metric in the README, plots, or UI must come from a file in `results/`. If a number does not exist yet, write "pending".
+2. **Report honestly.** If the GNN does not beat the MLP, or the pathway graph does not beat the random graph, say so plainly. Do not tune until it wins.
+3. **No train/serve skew.** Feature definitions, preprocessing, label logic, eGFR, model classes and image preprocessing live once in `core/`. Training scripts and the backend both import from it.
+4. **No leakage.** Label-defining variables are never inputs for that label. Fit all preprocessing on the training split only. Image pairs never cross splits.
+5. **Reproducible.** Fixed seeds (default 42), pinned dependencies, config in `config.yaml`, no hard-coded paths.
+6. **Beginner-friendly.** Comment the code, keep functions short, explain choices in docstrings. Simple over clever. The owner is a student and will present this.
+7. **Ask before big downloads** (>1 GB) and before spending money or compute. Never commit data or model weights.
+8. **Privacy.** The backend never stores uploaded images or patient inputs. Process in memory only. Do not log request bodies.
+9. Every user-facing screen carries the banner: *"Research prototype. Not medical advice. Trained on unmatched public datasets with simulated image pairing."*
+
+## Run commands (Windows: use the venv Python)
+- Setup: `python -m venv .venv` then `.venv\Scripts\python -m pip install -r requirements.txt`
+- Tests: `.venv\Scripts\python -m pytest -q` (or `make test`)
+- Dummy artifacts: `make dummy`
+- Backend: `make backend` (uvicorn, port 8000)
+- Frontend: `make frontend` (Vite, port 5173)
+- Image model training runs in Colab only (see COLAB_STEPS.md).
