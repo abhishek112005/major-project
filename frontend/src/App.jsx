@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { FALLBACK_BANNER, getDemoPatients, getSchema, predict } from "./api.js";
+import Results from "./Results.jsx";
 
 const box = { border: "1px solid #ccc", borderRadius: 6, padding: 12, marginTop: 12 };
 
@@ -92,19 +93,7 @@ export default function App() {
           </div>
         </>
       )}
-
-      {result && (
-        <div style={box}>
-          <h2>Raw result (temporary view)</h2>
-          <p style={{ fontSize: 14 }}>
-            Risks from the graph model ({result.primary_model}):{" "}
-            {Object.entries(result.risks).map(([d, r]) => `${d.toUpperCase()} ${(r.probability * 100).toFixed(1)}% (${r.level})`).join(", ")}
-          </p>
-          <p style={{ fontSize: 14 }}>
-            Image used: {String(result.modalities_used.image)}. Placeholder used: {String(result.modalities_used.image_placeholder_used)}
-          </p>
-        </div>
-      )}
+           {result && <Results result={result} />}
     </div>
   );
 }
