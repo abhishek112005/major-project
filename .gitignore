@@ -17,3 +17,5 @@ frontend/dist/
 kaggle.json
 models_dummy/
 !results/preds/*.npz
+StartCommands.txt
+
