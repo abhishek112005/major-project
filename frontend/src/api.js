@@ -2,7 +2,7 @@ export const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 // Shown only if the backend cannot be reached. Must match core/notes.py BANNER.
 export const FALLBACK_BANNER =
-  "Research prototype. Not medical advice. Trained on unmatched public datasets with simulated image pairing.";
+  "Research demonstration · clinical and retinal datasets are unmatched.";
 
 export async function getSchema() {
   const r = await fetch(`${API}/schema`);

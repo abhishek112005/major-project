@@ -1,0 +1,13 @@
+component,label
+clinical input,Clinical data 11 features (NHANES)
+XGBoost models,"XGBoost CVD, DM, CKD 3 logits"
+clinical projection,Linear 14 → 64
+retinal image input,Retinal image 224 × 224 (APTOS)
+image encoder,EfficientNet-B0 1280-d embedding
+image projection,Linear 1280 → 64
+fusion layer,"Concatenate Linear, ReLU 128 → 64"
+graph network,"Node init per disease, 2 message-passing layers on pathway graph"
+calibration and output,"Temperature + bias CVD, DM, CKD risk"
+SHAP,SHAP values
+DR grade and Grad-CAM,"DR grade, Grad-CAM"
+edge influence,Edge influence

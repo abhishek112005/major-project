@@ -1,0 +1,7 @@
+pairing,disease,A,B,auroc_diff_A_minus_B,ci_low,ci_high,ci_excludes_zero,n_test
+dm_conditioned,CVD,V5_gnn_pathway,V0a_clinical_only,-0.004638619919131703,-0.01692287421958509,0.007340553465460483,False,1164
+dm_conditioned,DM,V5_gnn_pathway,V0a_clinical_only,0.031508714596949886,0.017229009059480153,0.04587578062698041,True,1182
+dm_conditioned,CKD,V5_gnn_pathway,V0a_clinical_only,-0.020860671384052655,-0.03771425267678601,-0.005843105971817211,True,854
+random,CVD,V5_gnn_pathway,V0a_clinical_only,-0.007487630346882335,-0.02095271877050367,0.006317362710322692,False,1164
+random,DM,V5_gnn_pathway,V0a_clinical_only,-0.006129871701767131,-0.011612385727208338,-0.0008483892234142249,True,1182
+random,CKD,V5_gnn_pathway,V0a_clinical_only,-0.02651975886285547,-0.04210248246221462,-0.011167005511203214,True,854

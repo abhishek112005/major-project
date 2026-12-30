@@ -1,38 +1,20 @@
 export default function ImagePanel({ image }) {
-  if (!image) {
-    return (
-      <div>
-        <h2>Retinal image</h2>
-        <p style={{ fontSize: 14 }}>No image supplied. The model used its learned placeholder for the image input.</p>
-      </div>
-    );
-  }
   return (
     <div>
-      <h2>Retinal image</h2>
-      <p style={{ fontSize: 14 }}>
-        DR grade: <strong>{image.grade_name}</strong> (grade {image.grade}). {image.note}
-      </p>
-      <p style={{ fontSize: 12 }}>{image.expected_input}</p>
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-start" }}>
-        <img
-          alt="Grad-CAM overlay"
-          width={224}
-          height={224}
-          src={`data:image/png;base64,${image.gradcam_png_base64}`}
-          style={{ border: "1px solid #ccc" }}
-        />
-        <div style={{ fontSize: 13 }}>
-          <div>Grade probabilities</div>
-          {image.grade_probs.map((p, k) => (
-            <div key={k}>Grade {k}: {(p * 100).toFixed(1)}%</div>
-          ))}
-          <p style={{ maxWidth: 320, color: "#555" }}>
-            The coloured overlay (Grad-CAM) shows image regions that most influenced the grade prediction.
-            It is not evidence of disease.
-          </p>
-        </div>
-      </div>
+      <div className="panel-kicker">IMAGE BRANCH <span>·</span> APTOS RETINAL MODEL</div>
+      <h3>Retinal image signal</h3>
+      {!image ? (
+        <div className="empty-image"><span className="empty-image-icon">◌</span><div><strong>No image was added</strong><p>The fusion model used its learned image placeholder. Its output is based on the clinical input.</p></div></div>
+      ) : (
+        <>
+          <p className="panel-intro">Predicted DR grade: <strong>{image.grade_name}</strong> (grade {image.grade}). {image.note}</p>
+          <div className="image-content">
+            <img alt="Grad-CAM overlay showing regions used for the retinal grade prediction" src={`data:image/png;base64,${image.gradcam_png_base64}`} />
+            <div className="grade-list"><strong>Grade probabilities</strong>{image.grade_probs.map((p, k) => <div className="grade-row" key={k}><span>Grade {k}</span><strong>{(p * 100).toFixed(1)}%</strong></div>)}<p>The overlay highlights regions that influenced the grade prediction. It is not evidence of disease.</p></div>
+          </div>
+          <p className="image-simulation-note">{image.expected_input}</p>
+        </>
+      )}
     </div>
   );
 }

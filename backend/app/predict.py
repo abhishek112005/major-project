@@ -25,7 +25,7 @@ class Service:
     def predict(self, inputs, pil_image=None):
         vals = validate(inputs)
         df = pd.DataFrame([vals], columns=FEATURE_NAMES)
-        x_c, _ = self.clinical.fusion_input(df)
+        x_c, clinical_margins = self.clinical.fusion_input(df)
 
         img, emb = None, None
         if pil_image is not None:
@@ -35,8 +35,17 @@ class Service:
 
         res = self.fusion.predict(x_c, emb)
         g, m = res["gnn"], res["mlp"]
-        risks = {d: {"probability": float(g["prob"][0, k]), "level": g["level"][0][k]}
-                 for k, d in enumerate(DISEASES)}
+        risks = {}
+        for k, d in enumerate(DISEASES):
+            raw_logit = float(g["logits"][0, k])
+            temperature, bias = float(self.fusion.T[k]), float(self.fusion.b[k])
+            calibrated_logit = raw_logit / temperature + bias
+            risks[d] = {
+                "probability": float(g["prob"][0, k]), "level": g["level"][0][k],
+                "clinical_logit": float(clinical_margins[0, k]),
+                "fusion_logit": raw_logit, "temperature": temperature, "bias": bias,
+                "calibrated_logit": calibrated_logit,
+            }
         if img is not None:
             risks["dm"]["simulation_note"] = SIMULATION_NOTE
         mlp = {d: {"probability": float(m["prob"][0, k]), "level": m["level"][0][k]}
@@ -55,6 +64,7 @@ class Service:
                 "modalities_used": {"clinical": True, "image": img is not None,
                                     "image_placeholder_used": img is None},
                 "primary_model": "V5_gnn_pathway",
+                "calibration_formula": "probability = sigmoid(fusion_logit / temperature + bias)",
                 "risks": risks,
                 "mlp_comparison": {"model": "V1_mlp", "note": MLP_NOTE, "risks": mlp},
                 "shap": {"scope_note": SCOPE_NOTE, "top_features": self.shap.top_features(df, k=5)},
